@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version = '0.6.4'
+version = '0.6.5'
 group = 'dev.lynui'
 base { archivesName = "lynui-${providers.gradleProperty('mc').getOrElse('1.21.1')}" }
 def target = providers.gradleProperty('mc').getOrElse('1.21.1')
@@ -16,3 +16,16 @@ loom { splitEnvironmentSourceSets(); mods { lynui { sourceSet sourceSets.main; s
 java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
 processResources { inputs.property 'minecraft_version', target; filesMatching('fabric.mod.json') { expand minecraft_version: target } }
+
+// Standalone test of the actual Gson persistence layer; no Minecraft world required.
+tasks.register('compileConfigRoundTrip', JavaCompile) {
+ dependsOn tasks.named('compileClientJava')
+ source = files('tests/ConfigRoundTrip.java')
+ classpath = sourceSets.client.runtimeClasspath
+ destinationDirectory = layout.buildDirectory.dir('config-test-classes')
+}
+tasks.register('verifyConfigRoundTrip', JavaExec) {
+ dependsOn tasks.named('compileConfigRoundTrip')
+ classpath = files(layout.buildDirectory.dir('config-test-classes')) + sourceSets.client.runtimeClasspath
+ mainClass = 'dev.lynui.ConfigRoundTrip'
+}

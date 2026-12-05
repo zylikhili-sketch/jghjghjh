@@ -4,6 +4,17 @@ import java.util.*;
 public final class Lang {
  private static final Map<String,String[]> WORDS=new LinkedHashMap<>();
  static {
+  WORDS.put("Left hand",new String[]{"Левая рука","Ліва рука"});
+  WORDS.put("Right hand",new String[]{"Правая рука","Права рука"});
+  WORDS.put("Reset hand",new String[]{"Сбросить руку","Скинути руку"});
+  WORDS.put("2D transform preview",new String[]{"Схема преобразований","Схема перетворень"});
+  WORDS.put("View in game",new String[]{"Проверить в игре","Перевірити в грі"});
+  WORDS.put("Show all HUD",new String[]{"Показать весь HUD","Показати весь HUD"});
+  WORDS.put("Show enabled HUD",new String[]{"Только включённые HUD","Лише увімкнені HUD"});
+  WORDS.put("Panel opacity",new String[]{"Прозрачность панели","Прозорість панелі"});
+  WORDS.put("Arrows",new String[]{"Стрелы","Стріли"});
+  WORDS.put("Rockets",new String[]{"Фейерверки","Феєрверки"});
+  WORDS.put("Free slots",new String[]{"Свободные слоты","Вільні слоти"});
   WORDS.put("Shaders",new String[]{"Шейдеры","Шейдери"});
   WORDS.put("Modules",new String[]{"Модули","Модулі"});
   WORDS.put("Render",new String[]{"Отрисовка","Відображення"});

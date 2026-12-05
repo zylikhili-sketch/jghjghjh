@@ -1,7 +1,7 @@
 # Приёмка в Minecraft (ещё не выполнена)
 Для каждой версии: gradle clean build -Pmc=1.21.1 (или 1.21), затем gradle runClient с тем же параметром.
 - Открыть одиночный мир, проверить Right Shift, Esc, повторное открытие, изменение GUI scale.
-- По очереди включить все 14 модулей, проверить отображение, отключить и убедиться в восстановлении ванильного HUD.
+- По очереди включить все 30 модулей, проверить отображение, отключить и убедиться в восстановлении ванильного HUD.
 - Проверить оба HEX цвета, RGB, прозрачность, масштаб, темы, редактор HUD и сохранение после перезапуска.
 - Сохранить два профиля, переключать их, проверить повреждённый JSON и восстановление.
 - Проверить переход между мирами, прыжки, смену перспективы, режим наблюдателя, F1, броню, хотбар, таблицу и уведомления.
@@ -25,3 +25,14 @@
 - Cycle all four TargetHUD styles on a visible entity; preview in HUD editor. Test cosmetics scale/color/height and hands rotations in first person. Preview is schematic. Verify no render glitches.
 - Save a named profile, load it, change a setting, delete only after confirmation; test folder open. Verify migrated 0.5 configuration and new unbound keys.
 - Enable Sprint Particles/Landing Circles; change particle budget; verify FPS visually. Do not interpret as benchmark.
+
+## 0.6.5 functional acceptance (not executed)
+- Open Hands; change only left hand X, then right hand rotation. Editing auto-enables Viewmodel. Check actual items in first person, left-handed player option, empty offhand, map, reset, and restart. Turning Viewmodel off must disable transformations.
+- Open Cosmetics; choose each model and compare live player preview with F5. Adjust scale, height and tint. Test with armor and crouching.
+- Check CPS rapid manual clicks in one tick, both buttons independently, expiry after one second, no clicks from menus/chat.
+- Rebind movement and attack/use keys in vanilla options; KeyStrokes must match.
+- Item Helper: move food/arrows/rockets/potions between inventory and offhand; compare counts; inspect free main inventory slots.
+- Test TargetHUD while looking at a visible entity, health changes, aim away, world changes. No persistent tracking.
+- Test each exposed module control, enable/disable, HUD editor enabled/all mode, snap, edges, resize, release while HUD disappears, T chat drag and persistence.
+- Verify Hold temporary activation, manual toggle, release notifications, profile switch and chat input.
+- Run verifyConfigRoundTrip and check Diagnostics/latest.log; then restart game and inspect both saved hand settings, all HUD coordinates and profiles.

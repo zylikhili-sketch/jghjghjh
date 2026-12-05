@@ -19,7 +19,7 @@ public final class MonoLayout {
   p.box(12,40,492,28,5,PANEL);p.text(f.category,23,48,11,WHITE,true,155);p.text(f.description,180,49,9,MUTED,false,314);
   p.box(511,40,237,28,5,PANEL);p.text(f.search.isEmpty()?f.tr.apply("Search modules..."):f.search,522,48,10,f.search.isEmpty()?MUTED:WHITE,false,205);p.box(734,49,7,7,4,MUTED);p.box(736,51,3,3,2,PANEL);if(f.focused)p.box(522+Math.min(203,p.width(f.search,10,false)),48,1,13,0,WHITE);
   column(p,f.left,LEFT,f.leftScroll);column(p,f.right,RIGHT,f.rightScroll);
-  p.box(12,480,736,13,3,PANEL);p.text("0.6.4  /  Fabric 1.21.1",18,482,8,MUTED,false,170);p.text(f.tr.apply("Enabled only")+": "+(f.enabledOnly?"ON":"OFF"),245,482,8,MUTED,false,150);p.hit(238,478,170,20,f.filter);p.text(f.tr.apply("Edit HUD"),654,482,8,WHITE,true,88);p.hit(645,478,103,20,f.edit);
+  p.box(12,480,736,13,3,PANEL);p.text("0.6.5  /  Fabric 1.21.1",18,482,8,MUTED,false,170);p.text(f.tr.apply("Enabled only")+": "+(f.enabledOnly?"ON":"OFF"),245,482,8,MUTED,false,150);p.hit(238,478,170,20,f.filter);p.text(f.tr.apply("Edit HUD"),654,482,8,WHITE,true,88);p.hit(645,478,103,20,f.edit);
  }
  private static void column(Paint p,List<Card> cards,int x,int offset){int y=TOP-Math.max(0,offset);for(Card c:cards){int hh=c.height();if(y+hh>TOP&&y<BOTTOM){int a=Math.max(y,TOP),b=Math.min(y+hh,BOTTOM);p.box(x,a,COL,b-a,6,LINE);p.box(x+1,a+1,COL-2,b-a-2,5,c.enabled?ACTIVE:PANEL);
   if(y>=TOP&&y+55<=BOTTOM){p.text(c.name,x+13,y+11,12,c.enabled?WHITE:OFF,true,COL-49);p.text(c.desc,x+13,y+29,9,c.enabled?MUTED:OFF,false,COL-29);p.text("⚙",x+COL-24,y+10,13,c.enabled?WHITE:OFF,true,20);p.box(x+COL-7,y+5,2,2,1,c.enabled?WHITE:OFF);p.hit(x+3,y+3,COL-34,49,c.toggle);p.hit(x+COL-30,y+3,27,49,c.expand);}
