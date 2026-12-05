@@ -14,5 +14,7 @@ public final class Profiles {
  static Path profile(String name){if(name==null||!name.matches("[A-Za-z0-9_-]{1,32}"))throw new IllegalArgumentException("Use 1–32 letters, digits, _ or -");return DIR.resolve("profiles").resolve(name+".json");}
  static String saveNamed(String name){try{write(profile(name),Lynui.config);return "Saved "+name;}catch(Exception e){return "Save failed: "+e.getMessage();}}
  static String loadNamed(String name){try{Lynui.config=read(profile(name));save();return "Loaded "+name;}catch(Exception e){return "Load failed: "+e.getMessage();}}
+ static String deleteNamed(String name){try{return Files.deleteIfExists(profile(name))?"Deleted "+name:"Not found";}catch(Exception e){return "Delete failed: "+e.getMessage();}}
+ static String openFolder(){try{Files.createDirectories(DIR.resolve("profiles"));if(!java.awt.Desktop.isDesktopSupported())return "Open config/lynui/profiles manually";java.awt.Desktop.getDesktop().open(DIR.resolve("profiles").toFile());return "Opened profiles folder";}catch(Exception e){return "Open failed: "+e.getMessage();}}
  static List<String> list(){Path p=DIR.resolve("profiles");if(!Files.isDirectory(p))return List.of();try(var stream=Files.list(p)){return stream.filter(Files::isRegularFile).map(x->x.getFileName().toString()).filter(x->x.matches("[A-Za-z0-9_-]{1,32}\\.json")).map(x->x.substring(0,x.length()-5)).sorted().toList();}catch(Exception e){return List.of();}}
 }

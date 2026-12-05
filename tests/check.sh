@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-javac -d "$tmp" src/client/java/dev/lynui/Settings.java tests/SettingsSmoke.java tests/ParseJava.java
+javac -d "$tmp" src/client/java/dev/lynui/Settings.java src/client/java/dev/lynui/Lang.java tests/SettingsSmoke.java tests/ParseJava.java
 java -ea -cp "$tmp" dev.lynui.SettingsSmoke
 java -cp "$tmp" ParseJava src
 python3 - <<'PY'

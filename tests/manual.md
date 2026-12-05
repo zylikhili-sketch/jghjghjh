@@ -18,3 +18,10 @@
 - Mods: list, open folder, import a trusted local compatible test JAR, duplicate prevention, restart.
 - New HUD: health/food, coordinates, effects, cooldown, durability, logo, friends, performance.
 - Check small GUI scale, singleplayer and approved server settings.
+
+## 0.6 additions (not run in this environment)
+- Open/close with Right Shift; assign another menu key, reopen. Set slot 1 to G, test only in singleplayer. Verify no item moves or uses automatically. Reassign same key to another module; previous assignment clears. Hold on a disabled module, verify release disables it and doesn't persist it. Test side mouse buttons. Verify typing in chat doesn't activate binds.
+- Enable Item Helper, Inventory HUD, Keybinds, CPS and drag enabled elements in chat. Check text input and links still work outside HUD bounds. Close chat while dragging; reopen and verify persistence. Test compact GUI scales.
+- Cycle all four TargetHUD styles on a visible entity; preview in HUD editor. Test cosmetics scale/color/height and hands rotations in first person. Preview is schematic. Verify no render glitches.
+- Save a named profile, load it, change a setting, delete only after confirmation; test folder open. Verify migrated 0.5 configuration and new unbound keys.
+- Enable Sprint Particles/Landing Circles; change particle budget; verify FPS visually. Do not interpret as benchmark.
