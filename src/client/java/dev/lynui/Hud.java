@@ -1,0 +1,51 @@
+package dev.lynui;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.text.Text;
+import java.util.*;
+
+public final class Hud {
+ public record Rect(int x,int y,int w,int h){public boolean contains(double a,double b){return a>=x&&a<x+w&&b>=y&&b<y+h;}}
+ private record Notice(String text,long time){} private static final ArrayDeque<Notice> notices=new ArrayDeque<>();
+ static final Map<String,Rect> bounds=new LinkedHashMap<>();
+ static List<Text> score=List.of(); static long scoreTime; static void reset(){score=List.of();scoreTime=0;notices.clear();bounds.clear();}
+ public static void scoreboard(List<Text> rows){score=List.copyOf(rows);scoreTime=System.currentTimeMillis();}
+ static void notify(String text){if(notices.size()>=5)notices.removeFirst();notices.add(new Notice(text,System.currentTimeMillis()));}
+ static String[] keys={"W","A","S","D","SPACE","LMB","RMB"};
+ static List<String> active(MinecraftClient c){return Lynui.config.modules.entrySet().stream().filter(e->e.getValue().enabled).map(Map.Entry::getKey).sorted(Comparator.comparingInt((String s)->c.textRenderer.getWidth(s)).reversed()).toList();}
+ static int ping(MinecraftClient c){if(c.getNetworkHandler()==null||c.player==null)return 0;var e=c.getNetworkHandler().getPlayerListEntry(c.player.getUuid());return e==null?0:e.getLatency();}
+ static void txt(DrawContext d,MinecraftClient c,String s,int x,int y,int color){d.drawText(c.textRenderer,s,x,y,color,false);}
+ static void bar(DrawContext d,int x,int y,int w,int h,float value,Settings.Module m){Ui.rounded(d,x,y,w,h,2,0xff333747);Ui.gradient(d,x,y,Math.round(w*Math.max(0,Math.min(1,value))),h,m);}
+ static LivingEntity target(MinecraftClient c){return c.player!=null&&c.crosshairTarget instanceof EntityHitResult e&&e.getEntity() instanceof LivingEntity l&&l.isAlive()&&c.player.canSee(l)?l:null;}
+ static int textWidth(MinecraftClient c,List<String> lines){return lines.stream().mapToInt(c.textRenderer::getWidth).max().orElse(0);}
+ public static void render(DrawContext d,MinecraftClient c,boolean preview){bounds.clear();int sw=d.getScaledWindowWidth(),sh=d.getScaledWindowHeight();for(String name:Settings.NAMES){var m=Lynui.module(name);if(!Settings.HUD.contains(name)||(!m.enabled&&!preview))continue;draw(d,c,preview,name,m,sw,sh);}}
+ private static void draw(DrawContext d,MinecraftClient c,boolean preview,String n,Settings.Module m,int sw,int sh){int w=110,h=22,ax=8,ay=8;List<String> lines=List.of();LivingEntity t=null;long now=System.currentTimeMillis();
+  switch(n){
+   case "Watermark"->{lines=List.of("LYNUI  |  "+c.getCurrentFps()+" FPS  |  "+ping(c)+" ms");w=textWidth(c,lines)+35;h=29;}
+   case "ArrayList"->{lines=active(c);if(lines.isEmpty()&&preview)lines=List.of("Watermark","Trails");if(lines.isEmpty())return;w=textWidth(c,lines)+20;h=10+lines.size()*12;ax=sw-Math.round(w*m.scale)-8;ay=8;}
+   case "TargetHUD"->{t=target(c);if(t==null&&!preview)return;w=Math.max(142,t==null?0:c.textRenderer.getWidth(t.getName())+16);h=47;ax=sw/2+20;ay=sh/2+22;}
+   case "Custom Crosshair"->{if(!preview&&(c.player==null||c.player.isSpectator()||!c.options.getPerspective().isFirstPerson()))return;w=25;h=25;ax=sw/2-Math.round(w*m.scale)/2;ay=sh/2-Math.round(h*m.scale)/2;}
+   case "Custom Hotbar"->{w=231;h=25;ax=sw/2-Math.round(w*m.scale)/2;ay=sh-Math.round(h*m.scale)-3;if(!preview&&(c.player==null||c.player.isSpectator()))return;}
+   case "ArmorHUD"->{w=110;h=37;ax=8;ay=sh-82;}
+   case "KeyStrokes"->{w=78;h=72;ax=8;ay=45;}
+   case "Custom Scoreboard"->{if(now-scoreTime>350||score.isEmpty()){if(!preview)return;lines=List.of("FunTime / Preview","Example line","Example value");}else lines=score.stream().map(Text::getString).toList();w=Math.max(105,textWidth(c,lines)+18);h=10+lines.size()*12;ax=sw-Math.round(w*m.scale)-8;ay=sh/2-Math.round(h*m.scale)/2;}
+   case "Notifications"->{while(!notices.isEmpty()&&now-notices.peekFirst().time>3500)notices.removeFirst();if(notices.isEmpty()&&!preview)return;lines=notices.isEmpty()?List.of("Lynui ready"):notices.stream().map(Notice::text).toList();w=Math.max(120,textWidth(c,lines)+18);h=lines.size()*26;ax=sw-Math.round(w*m.scale)-8;ay=sh-Math.round(h*m.scale)-55;}
+  }
+  if(sw<=0||sh<=0)return;float scale=Math.min(m.scale,Math.min(sw/(float)w,sh/(float)h));int rw=Math.round(w*scale),rh=Math.round(h*scale);int x=Settings.clamp(m.x<0?ax:m.x,0,Math.max(0,sw-rw)),y=Settings.clamp(m.y<0?ay:m.y,0,Math.max(0,sh-rh));bounds.put(n,new Rect(x,y,rw,rh));var matrices=d.getMatrices();matrices.push();matrices.translate(x,y,0);matrices.scale(scale,scale,1);try {
+  int accent=Ui.accent(m,0),white=0xffe9eaff;
+  switch(n){
+   case "Custom Crosshair"->{int z=12,g=Math.min(5,m.amount/2),len=5;int a=Ui.alpha(accent,m.opacity);d.fill(z-g-len,z,z-g,z+1,a);d.fill(z+g+1,z,z+g+len+1,z+1,a);d.fill(z,z-g-len,z+1,z-g,a);d.fill(z,z+g+1,z+1,z+g+len+1,a);d.fill(z,z,z+1,z+1,a);}
+   case "Notifications"->{int i=0;for(String s:lines){float age=notices.isEmpty()?1:Math.max(0,(now-notices.stream().skip(i).findFirst().orElseThrow().time)*m.speed/180f);float out=notices.isEmpty()?1:Math.max(0,(3500-(now-notices.stream().skip(i).findFirst().orElseThrow().time))*m.speed/180f);int off=preview?0:Math.round((1-Ui.ease(Math.min(age,out)))*w);Ui.panel(d,off,i*26,w,23,m);txt(d,c,s,off+8,i*26+9,white);i++;}}
+   case "Watermark"->{Ui.panel(d,0,0,w,h,m);Ui.logo(d,4,3);txt(d,c,lines.getFirst(),30,10,white);}
+   case "TargetHUD"->{Ui.panel(d,0,0,w,h,m);txt(d,c,t==null?"Visible target":t.getName().getString(),8,8,white);float hp=t==null?.75f:t.getHealth()/Math.max(1,t.getMaxHealth());txt(d,c,t==null?"Preview":String.format(Locale.ROOT,"HP %.1f / %.1f",t.getHealth(),t.getMaxHealth()),8,21,accent);bar(d,8,34,w-16,5,hp,m);}
+   case "KeyStrokes"->{Ui.panel(d,0,0,w,h,m);boolean[] down={c.options.forwardKey.isPressed(),c.options.leftKey.isPressed(),c.options.backKey.isPressed(),c.options.rightKey.isPressed(),c.options.jumpKey.isPressed(),c.options.attackKey.isPressed(),c.options.useKey.isPressed()};int[][] r={{28,5,22,18},{5,25,22,18},{28,25,22,18},{51,25,22,18},{5,45,68,10},{5,57,33,12},{40,57,33,12}};for(int i=0;i<keys.length;i++){int[] a=r[i];Ui.rounded(d,a[0],a[1],a[2],a[3],3,down[i]?accent:0xff282c3d);txt(d,c,keys[i],a[0]+(a[2]-c.textRenderer.getWidth(keys[i]))/2,a[1]+(a[3]-8)/2,down[i]?0xff101322:white);}}
+   case "ArmorHUD"->{Ui.panel(d,0,0,w,h,m);int i=0;if(c.player!=null)for(ItemStack stack:c.player.getArmorItems()){int xx=5+i++*26;d.drawItem(stack,xx+4,5);float hp=stack.isEmpty()?0:stack.isDamageable()?1-stack.getDamage()/(float)stack.getMaxDamage():1;bar(d,xx,27,23,3,hp,m);}}
+   case "Custom Hotbar"->{Ui.panel(d,0,0,w,h,m);if(c.player!=null){var inv=c.player.getInventory();for(int i=0;i<9;i++){int xx=4+i*22;if(inv.selectedSlot==i)Ui.rounded(d,xx,3,21,20,4,Ui.alpha(accent,180));ItemStack s=inv.getStack(i);d.drawItem(s,xx+2,5);d.drawItemInSlot(c.textRenderer,s,xx+2,5);}d.drawItem(c.player.getOffHandStack(),207,5);d.drawItemInSlot(c.textRenderer,c.player.getOffHandStack(),207,5);}}
+   case "Custom Scoreboard"->{Ui.panel(d,0,0,w,h,m);for(int i=0;i<lines.size();i++){if(now-scoreTime<=350&&!score.isEmpty())d.drawText(c.textRenderer,score.get(i),8,6+i*12,i==0?accent:white,false);else txt(d,c,lines.get(i),8,6+i*12,i==0?accent:white);}}
+   default->{Ui.panel(d,0,0,w,h,m);for(int i=0;i<lines.size();i++)txt(d,c,lines.get(i),8,6+i*12,Ui.accent(m,i/(float)Math.max(1,lines.size()-1)));}
+  }}finally{matrices.pop();}
+ }
+}

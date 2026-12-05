@@ -1,0 +1,18 @@
+plugins { id 'fabric-loom' version '1.7.4' }
+version = '0.4.0'
+group = 'dev.lynui'
+base { archivesName = "lynui-${providers.gradleProperty('mc').getOrElse('1.21.1')}" }
+def target = providers.gradleProperty('mc').getOrElse('1.21.1')
+def variants = ['1.21.1':['1.21.1+build.3','0.102.1+1.21.1'], '1.21':['1.21+build.9','0.102.0+1.21']]
+if (!variants.containsKey(target)) throw new GradleException("Unsupported Minecraft version: ${target}")
+repositories { mavenCentral() }
+dependencies {
+ minecraft "com.mojang:minecraft:${target}"
+ mappings "net.fabricmc:yarn:${variants[target][0]}:v2"
+ modImplementation 'net.fabricmc:fabric-loader:0.16.5'
+ modImplementation "net.fabricmc.fabric-api:fabric-api:${variants[target][1]}"
+}
+loom { splitEnvironmentSourceSets(); mods { lynui { sourceSet sourceSets.main; sourceSet sourceSets.client } } }
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+processResources { inputs.property 'minecraft_version', target; filesMatching('fabric.mod.json') { expand minecraft_version: target } }
