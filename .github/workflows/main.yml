@@ -27,4 +27,4 @@ steps:
   - uses: actions/upload-artifact@v4
     with:
       name: Lynui-1.21.1
-      path: build/libs/*.jar2
+      path: build/libs/*.jar
