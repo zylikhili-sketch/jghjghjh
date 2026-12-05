@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version = '0.6.1'
+version = '0.6.3'
 group = 'dev.lynui'
 base { archivesName = "lynui-${providers.gradleProperty('mc').getOrElse('1.21.1')}" }
 def target = providers.gradleProperty('mc').getOrElse('1.21.1')

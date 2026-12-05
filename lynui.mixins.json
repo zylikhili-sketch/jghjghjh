@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.lynui.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HudMixin",
+    "WorldMixin",
+    "HandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
