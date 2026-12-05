@@ -1,7 +1,7 @@
 package dev.lynui;
 public class SettingsSmoke {
  public static void main(String[] args) {
-  Settings s=new Settings();s.normalize();assert s.modules.size()==30;assert s.modules.get("Watermark").enabled;
+  Settings s=new Settings();s.normalize();assert s.modules.size()==30;assert s.designRevision==1&&s.menuAccent.equals("#AD8AF6");assert s.modules.get("Watermark").enabled;
   var m=s.modules.get("Watermark");m.opacity=999;m.scale=Float.NaN;m.color="invalid";m.normalize();assert m.opacity==255;assert m.scale==1;assert m.color.equals("#A780FF");
   m.speed=Float.POSITIVE_INFINITY;m.x=-500;m.y=99999;m.amount=0;m.radius=999;m.blur=-5;m.normalize();assert m.speed==1&&m.x==-1&&m.y==10000&&m.amount==1&&m.radius==16&&m.blur==0;
   s.modules.put("unknown",m);s.modules.put("Trails",null);s.normalize();assert s.modules.size()==30&&s.modules.get("Trails")!=null;
@@ -12,6 +12,7 @@ public class SettingsSmoke {
   assert s.language.equals("ru");s.language="uk";s.normalize();assert s.language.equals("uk");s.language="invalid";s.normalize();assert s.language.equals("ru");
   for(String id:Settings.NAMES){assert !Lang.tr("ru",id).equals(id);assert !Lang.tr("uk",id).equals(id);assert Lang.tr("en",id).equals(id);}
   assert Lang.tr("ru","Grid snap: ON").equals("Привязка к сетке: ВКЛ");assert Lang.tr("uk","Custom Hotbar enabled").equals("Панель предметів: Увімкнено");assert Lang.tr("ru","Totems  5").equals("Тотемы  5");assert Lang.tr("uk","Player_123").equals("Player_123");
+  assert Lang.tr("ru","Shaders").equals("Шейдеры");assert Lang.tr("uk","Shaders").equals("Шейдери");
   System.out.println("Settings smoke test passed");
  }
 }

@@ -5,7 +5,7 @@ import java.util.*;
 final class Binds {
  private static final Set<Integer> previous=new HashSet<>();
  private static final Set<String> held=new HashSet<>();
- static boolean active(String n,Settings.Module m){return m.enabled||held.contains(n);}
+ static boolean active(String n,Settings.Module m){return m.hold&&m.bind>=0?held.contains(n):m.enabled;}
  private static final ArrayDeque<Long> left=new ArrayDeque<>(),right=new ArrayDeque<>();
  private static boolean l,r;
  static boolean down(MinecraftClient c,int key){if(key<0)return false;long window=c.getWindow().getHandle();return key>=1002?GLFW.glfwGetMouseButton(window,key-1000)==GLFW.GLFW_PRESS:GLFW.glfwGetKey(window,key)==GLFW.GLFW_PRESS;}
