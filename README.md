@@ -1,9 +1,9 @@
-# Lynui Client 0.6.3 — Minecraft Java 1.21.1 Fabric
+# Lynui Client 0.6.4 — Minecraft Java 1.21.1 Fabric
 
 Реализация обновлённого интерфейса по макету Lynui (графитовые панели, светло-фиолетовый акцент, звезда, боковое меню, карточки с описаниями, правая панель настроек, быстрые переходы).
 
 ## Сборка
-Java 21, Gradle 8.8, Fabric Loom 1.7.4. Для GitHub Actions используется `.github/workflows/build.yml`. Сборка: `gradle build -Pmc=1.21.1 --no-daemon`. Артефакт: `lynui-1.21.1-0.6.3.jar`.
+Java 21, Gradle 8.8, Fabric Loom 1.7.4. Для GitHub Actions используется `.github/workflows/build.yml`. Сборка: `gradle build -Pmc=1.21.1 --no-daemon`. Артефакт: `lynui-1.21.1-0.6.4.jar`.
 
 Лучше создать чистый репозиторий, чтобы файлы от версии 26.2 или старые workflows не смешались с этими. Загрузить содержимое архива, включая скрытую папку `.github`. Установить Fabric API 1.21.1, затем только один JAR Lynui в mods. Right Shift — меню, настройки — языки и клавиша открытия. T — чат, перетаскивание включённых виджетов. Настройки: RU / UK / EN.
 
@@ -22,4 +22,13 @@ SmoothFont создаёт сглаженные текстуры из систе�
 
 
 ## Проверка содержимого JAR
-Сборка в GitHub Actions отклоняется, если версия внутри JAR неверная или отсутствуют новые классы SmoothFont и ShaderBridge. Используйте новый чистый репозиторий и workflow Build Lynui 0.6.3 (checked). Проверка содержимого не заменяет тестирование в игре.
+Сборка в GitHub Actions отклоняется, если версия внутри JAR неверная или отсутствуют новые классы SmoothFont и ShaderBridge. Используйте новый чистый репозиторий и workflow Build Lynui 0.6.4 (checked). Проверка содержимого не заменяет тестирование в игре.
+
+## 0.6.4 / MONO-064
+- Render and HUD categories use `MonoLayout`: two independent scrolling columns, inline expanded settings, monochrome palette, compact top navigation and search. Clicking the card toggles the module; the gear expands settings; Advanced reveals the remaining controls. The other tabs retain their previous structure with a neutral default theme.
+- `MonoShape` supersamples rounded shapes; `SmoothFont` renders text from the installed Java logical sans-serif font, including Cyrillic. No external font binaries are included. A visible diagnostic appears if the font backend fails.
+- Migrates existing configs to the monochrome default once (HUD colors and decorative glow are reset, positions, bindings and language are retained). Existing profiles also migrate when loaded.
+- HUD watermark, keybinds and effect timers use compact monochrome formatting. Other HUD elements retain their existing layouts.
+- Iris remains optional. Install compatible Iris/Sodium and a shader pack separately; shaders are not bundled. The menu is not a shader pack.
+- `tests/MonoPreview.java` uses the actual shared layout with a desktop painter and illustrative module states. It is not a screenshot of Minecraft; GPU rendering, font availability, and shader behavior require game testing.
+- `bash tests/check.sh` checks settings, layout geometry/hit targets and syntax. GitHub Actions performs the full build and rejects JARs missing the new classes, metadata or layout reference. Full Fabric compilation and Minecraft launch have not been performed in this environment.

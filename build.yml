@@ -1,4 +1,4 @@
-name: Build Lynui 0.6.3
+name: Build Lynui 0.6.4 (checked)
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -15,10 +15,11 @@ jobs:
         with:
           gradle-version: '8.8'
       - run: bash tests/check.sh
-      - run: gradle build -Pmc=1.21.1 --no-daemon
+      - run: gradle clean build -Pmc=1.21.1 --no-daemon
+      - run: python3 tests/verify_jar.py build/libs/lynui-1.21.1-0.6.4.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: Lynui-1.21.1-0.6.3
+          name: Lynui-1.21.1-0.6.4-checked
           path: |
-            build/libs/lynui-1.21.1-0.6.3.jar
+            build/libs/lynui-1.21.1-0.6.4.jar
           if-no-files-found: error
